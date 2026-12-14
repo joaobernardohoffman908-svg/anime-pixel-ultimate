@@ -1,0 +1,6 @@
+{
+  "name": "Anime Pixel Legends",
+  "description": "RPG tático de coleção e batalha em pixel art com heróis de anime, invocações, despertar, forja, brasões, mascotes, modo história, infinito e raids.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

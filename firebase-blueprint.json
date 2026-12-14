@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "PlayerAccount": {
+      "title": "PlayerAccount",
+      "description": "Persistent cloud save state for an Anime Pixel Legends player synchronized across updates and devices.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Player display name."
+        },
+        "serverVersion": {
+          "type": "integer",
+          "description": "Server schema version for automatic save migration on updates."
+        },
+        "resources": {
+          "type": "object",
+          "description": "Player currency, tickets, stones, medals, and map fragments."
+        },
+        "heroes": {
+          "type": "array",
+          "description": "Owned hero instances with levels, awakening, bond, and gear links."
+        },
+        "squad": {
+          "type": "array",
+          "description": "Active combat squad hero instance IDs (4 to 6 slots)."
+        },
+        "gearInventory": {
+          "type": "array",
+          "description": "Owned swords and relics."
+        },
+        "crestInventory": {
+          "type": "array",
+          "description": "Owned crests."
+        },
+        "pets": {
+          "type": "array",
+          "description": "Owned pets with level, shiny flag, and evolution stage."
+        },
+        "equippedPetId": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Currently equipped pet instance ID or empty string."
+        },
+        "progress": {
+          "type": "object",
+          "description": "Player level, XP, story stage, infinite wave record, pity counters, and quests."
+        },
+        "discoveredHeroIds": {
+          "type": "array",
+          "description": "Discovered hero template IDs in the Codex."
+        },
+        "discoveredPetIds": {
+          "type": "array",
+          "description": "Discovered pet template IDs in the Codex."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "SFX audio toggle."
+        },
+        "bgmEnabled": {
+          "type": "boolean",
+          "description": "Background music audio toggle."
+        },
+        "clientUpdatedAtMs": {
+          "type": "number",
+          "description": "Client epoch milliseconds timestamp for save freshness comparison."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "displayName",
+        "serverVersion",
+        "resources",
+        "heroes",
+        "squad",
+        "gearInventory",
+        "crestInventory",
+        "pets",
+        "equippedPetId",
+        "progress",
+        "discoveredHeroIds",
+        "discoveredPetIds",
+        "soundEnabled",
+        "bgmEnabled",
+        "clientUpdatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/playerAccounts/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PlayerAccount"
+      },
+      "description": "Per-user persistent Anime Pixel Legends cloud save document."
+    }
+  }
+}

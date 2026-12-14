@@ -1,0 +1,154 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidPlayerAccount(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'displayName',
+          'serverVersion',
+          'resources',
+          'heroes',
+          'squad',
+          'gearInventory',
+          'crestInventory',
+          'pets',
+          'equippedPetId',
+          'progress',
+          'discoveredHeroIds',
+          'discoveredPetIds',
+          'soundEnabled',
+          'bgmEnabled',
+          'clientUpdatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'displayName',
+          'serverVersion',
+          'resources',
+          'heroes',
+          'squad',
+          'gearInventory',
+          'crestInventory',
+          'pets',
+          'equippedPetId',
+          'progress',
+          'discoveredHeroIds',
+          'discoveredPetIds',
+          'soundEnabled',
+          'bgmEnabled',
+          'clientUpdatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.displayName is string
+        && data.displayName.size() <= 80
+        && data.serverVersion is int
+        && data.serverVersion >= 1
+        && data.serverVersion <= 1000
+        && data.resources is map
+        && data.resources.keys().size() <= 24
+        && data.heroes is list
+        && data.heroes.size() <= 200
+        && (data.heroes.size() == 0 || data.heroes[0] is map)
+        && data.squad is list
+        && data.squad.size() >= 4
+        && data.squad.size() <= 6
+        && data.gearInventory is list
+        && data.gearInventory.size() <= 300
+        && (data.gearInventory.size() == 0 || data.gearInventory[0] is map)
+        && data.crestInventory is list
+        && data.crestInventory.size() <= 300
+        && (data.crestInventory.size() == 0 || data.crestInventory[0] is map)
+        && data.pets is list
+        && data.pets.size() <= 250
+        && (data.pets.size() == 0 || data.pets[0] is map)
+        && data.equippedPetId is string
+        && data.equippedPetId.size() <= 80
+        && data.progress is map
+        && data.progress.keys().size() <= 20
+        && data.discoveredHeroIds is list
+        && data.discoveredHeroIds.size() <= 100
+        && (data.discoveredHeroIds.size() == 0 || data.discoveredHeroIds[0] is string)
+        && data.discoveredPetIds is list
+        && data.discoveredPetIds.size() <= 50
+        && (data.discoveredPetIds.size() == 0 || data.discoveredPetIds[0] is string)
+        && data.soundEnabled is bool
+        && data.bgmEnabled is bool
+        && data.clientUpdatedAtMs is number
+        && data.clientUpdatedAtMs >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /playerAccounts/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isEmailVerified()
+        && isValidPlayerAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isEmailVerified()
+        && isValidPlayerAccount(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'serverVersion',
+          'resources',
+          'heroes',
+          'squad',
+          'gearInventory',
+          'crestInventory',
+          'pets',
+          'equippedPetId',
+          'progress',
+          'discoveredHeroIds',
+          'discoveredPetIds',
+          'soundEnabled',
+          'bgmEnabled',
+          'clientUpdatedAtMs',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}
